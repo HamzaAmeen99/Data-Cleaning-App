@@ -14,6 +14,7 @@ class Config:
 
     APP_ENV = "development"
     SECRET_KEY = os.environ.get("DATACLEAN_SECRET_KEY") or secrets.token_hex(32)
+    SITE_URL = os.environ.get("DATACLEAN_SITE_URL", "https://hamzaameen.pythonanywhere.com")
 
     # Server-side sessions keep dataset state off the 4 KB cookie (only a SID travels)
     SESSION_TYPE = "cachelib"

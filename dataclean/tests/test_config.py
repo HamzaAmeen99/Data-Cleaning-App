@@ -142,6 +142,21 @@ class EnvironmentConfigTest(unittest.TestCase):
         self.assertNotIn("no-store", response.headers.get("Cache-Control", ""))
         self.assertNotIn("Pragma", response.headers)
 
+    def test_search_engine_files_expose_only_the_public_landing_page(self):
+        app = create_app(TestingConfig)
+        client = app.test_client()
+
+        robots = client.get("/robots.txt")
+        self.assertEqual(robots.status_code, 200)
+        self.assertIn(b"Sitemap: https://hamzaameen.pythonanywhere.com/sitemap.xml", robots.data)
+        self.assertIn(b"Disallow: /dataset", robots.data)
+
+        sitemap = client.get("/sitemap.xml")
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertEqual(sitemap.mimetype, "application/xml")
+        self.assertIn(b"https://hamzaameen.pythonanywhere.com/", sitemap.data)
+        self.assertNotIn(b"/upload", sitemap.data)
+
     def test_browser_security_headers_cover_public_and_private_pages(self):
         app = create_app(TestingConfig)
         client = app.test_client()

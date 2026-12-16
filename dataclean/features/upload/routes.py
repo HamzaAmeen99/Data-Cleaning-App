@@ -9,6 +9,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    Response,
     session,
     url_for,
 )
@@ -23,6 +24,40 @@ upload_bp = Blueprint("upload", __name__)
 def index():
     """Show the product landing page."""
     return render_template("landing.html")
+
+
+@upload_bp.get("/robots.txt")
+def robots_txt():
+    """Tell crawlers which public page to index."""
+    body = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /upload\n"
+        "Disallow: /dataset\n"
+        "Disallow: /clean\n"
+        "Disallow: /cleaning/\n"
+        "Disallow: /download\n"
+        "Disallow: /recipe/\n"
+        f"Sitemap: {current_app.config['SITE_URL'].rstrip('/')}/sitemap.xml\n"
+    )
+    return Response(body, mimetype="text/plain")
+
+
+@upload_bp.get("/sitemap.xml")
+def sitemap_xml():
+    """Publish the public landing page to search engines."""
+    site_url = current_app.config["SITE_URL"].rstrip("/")
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{site_url}/</loc>\n"
+        "    <changefreq>monthly</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+    return Response(body, mimetype="application/xml")
 
 
 @upload_bp.route("/upload", methods=["GET"])
