@@ -16,3 +16,4 @@ dataclean/processed/*
 instance/
 dataclean/flask_session/*
 !dataclean/flask_session/.gitkeep
+dataclean/AGENTS.md
