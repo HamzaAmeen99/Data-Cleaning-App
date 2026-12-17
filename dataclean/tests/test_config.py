@@ -157,6 +157,17 @@ class EnvironmentConfigTest(unittest.TestCase):
         self.assertIn(b"https://hamzaameen.pythonanywhere.com/", sitemap.data)
         self.assertNotIn(b"/upload", sitemap.data)
 
+    def test_landing_page_exposes_social_preview_metadata(self):
+        response = create_app(TestingConfig).test_client().get("/")
+        page = response.get_data(as_text=True)
+
+        self.assertIn(
+            '<meta property="og:image" content="https://hamzaameen.pythonanywhere.com/static/'
+            "dataclean-social-preview.jpeg\"",
+            page,
+        )
+        self.assertIn('<meta name="twitter:card" content="summary_large_image" />', page)
+
     def test_browser_security_headers_cover_public_and_private_pages(self):
         app = create_app(TestingConfig)
         client = app.test_client()
